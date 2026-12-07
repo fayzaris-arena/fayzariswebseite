@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fayzaris-Arena</title>
-  <meta name="description" content="Willkommen in unserem Online-Shop.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231f3a5f'/></svg>">
+  <title>Fayzaris Arena – holografische Sammelkarten, von Hand geschnitten</title>
+  <meta name="description" content="Holografische Sammelkarten von Fayzaris Arena: auf Holofolie gedruckt und in Berlin von Hand geschnitten. Fertige Karten, Karten mit deinem eigenen Motiv und digitale Karten.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23000'/><path d='M16 6l2.2 7.8L26 16l-7.8 2.2L16 26l-2.2-7.8L6 16l7.8-2.2z' fill='%23fff'/></svg>">
+  <link rel="preload" href="assets/fonts/cardo-regular.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css">
   <script src="assets/js/daten.js" defer></script>
   <script src="assets/js/shop.js" defer></script>
@@ -14,72 +15,161 @@
   <div id="kopf"></div>
 
   <main>
-    <section class="hero">
-      <div class="container hero__innen">
-        <div>
-          <h1>Ausgewählte Produkte für jeden Tag</h1>
-          <p>Hier steht ein kurzer, einladender Satz, der erklärt, was deinen Shop besonders macht.</p>
-          <div class="hero__knoepfe">
-            <a class="btn" href="produkte.html">Jetzt entdecken</a>
-            <a class="btn btn--rahmen" href="ueber-uns.html">Über Fayzaris Arena</a>
+    <section class="vitrine" data-holo-flaeche>
+      <div class="container">
+        <div class="vitrine__buehne">
+          <div class="holo-karte" data-holo aria-hidden="true">
+            <div class="holo-karte__rahmen">
+              <div class="holo-karte__name"></div>
+              <div class="holo-karte__motiv"></div>
+              <div class="holo-karte__zeilen"><i></i><i></i><i></i></div>
+              <div class="holo-karte__fuss"><span>Fayzaris-Arena</span><span>001 <b>★</b></span></div>
+            </div>
+            <div class="holo-karte__folie"></div>
+            <div class="holo-karte__glanz"></div>
           </div>
         </div>
-        <div class="hero__bild">
-          <svg viewBox="0 0 600 450" role="img" aria-label="Platzhalterbild" preserveAspectRatio="xMidYMid slice">
-            <rect width="600" height="450" fill="#dfe6ee"/>
-            <circle cx="420" cy="140" r="90" fill="#fff" fill-opacity=".5"/>
-            <rect x="80" y="230" width="260" height="160" rx="16" fill="#1f3a5f" fill-opacity=".15"/>
-            <rect x="300" y="280" width="200" height="110" rx="16" fill="#e0a458" fill-opacity=".35"/>
-          </svg>
+        <div class="vitrine__text">
+          <h1>Holografische Sammelkarten, von Hand geschnitten.</h1>
+          <p>Jede Karte wird auf Holofolie gedruckt und in Berlin einzeln zugeschnitten. Als fertige Karte, mit deinem eigenen Motiv oder als digitale Datei.</p>
+          <a class="btn" href="produkte.html">Karten ansehen</a>
         </div>
       </div>
     </section>
 
     <section class="abschnitt">
       <div class="container">
-        <div class="vorteile">
-          <div class="vorteil"><div class="vorteil__icon" aria-hidden="true">🚚</div><h3>Versand weltweit</h3><p class="leise">Deutschland kostenlos, sonst 5,90 €</p></div>
-          <div class="vorteil"><div class="vorteil__icon" aria-hidden="true">↩️</div><h3>14 Tage Widerruf</h3><p class="leise">Gesetzliches Widerrufsrecht</p></div>
-          <div class="vorteil"><div class="vorteil__icon" aria-hidden="true">🔒</div><h3>Sicher einkaufen</h3><p class="leise">Verschlüsselte Verbindung</p></div>
-          <div class="vorteil"><div class="vorteil__icon" aria-hidden="true">💬</div><h3>Persönlicher Service</h3><p class="leise">Fayzaris ist für dich da</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="abschnitt abschnitt--flaeche">
-      <div class="container">
         <div class="raster-kopf">
-          <h2>Beliebte Produkte</h2>
-          <a href="produkte.html">Alle ansehen →</a>
+          <h2>Neu in der Vitrine</h2>
+          <a href="produkte.html">Alle Karten</a>
         </div>
         <div class="produkt-raster" data-produkt-raster data-limit="4"></div>
       </div>
     </section>
 
-    <section class="abschnitt">
-      <div class="container zwei-spalten" style="align-items:center">
-        <div class="hero__bild">
-          <svg viewBox="0 0 600 450" role="img" aria-label="Platzhalterbild" preserveAspectRatio="xMidYMid slice">
-            <rect width="600" height="450" fill="#efe6da"/>
-            <circle cx="300" cy="225" r="120" fill="#fff" fill-opacity=".5"/>
-          </svg>
+    <section class="abschnitt abschnitt--ohne-oben">
+      <div class="container">
+        <div class="raster-kopf">
+          <h2>Kollektionen</h2>
         </div>
-        <div>
-          <h2>Unsere Geschichte</h2>
-          <p class="leise">Ein paar Sätze darüber, wer hinter dem Shop steht, woher die Idee kommt und was euch wichtig ist.</p>
-          <a class="btn btn--rahmen" href="ueber-uns.html">Mehr erfahren</a>
+        <div class="kollektionen">
+          <a class="kollektion" href="produkte.html?kategorie=Fertige%20Karten">
+            <div class="kollektion__bild">
+              <div class="holo-karte" aria-hidden="true">
+                <div class="holo-karte__rahmen">
+                  <div class="holo-karte__name"></div>
+                  <div class="holo-karte__motiv"></div>
+                  <div class="holo-karte__zeilen"><i></i><i></i><i></i></div>
+                  <div class="holo-karte__fuss"><span>Fayzaris-Arena</span><span>012 <b>★</b></span></div>
+                </div>
+                <div class="holo-karte__folie"></div>
+                <div class="holo-karte__glanz"></div>
+              </div>
+            </div>
+            <h3>Fertige Karten</h3>
+            <p>Fertig gestaltet und in 1–3 Werktagen versandbereit.</p>
+          </a>
+          <a class="kollektion" href="produkte.html?kategorie=Nach%20deinem%20Motiv">
+            <div class="kollektion__bild">
+              <div class="holo-karte holo-karte--motiv" aria-hidden="true">
+                <div class="holo-karte__rahmen">
+                  <div class="holo-karte__name"></div>
+                  <div class="holo-karte__motiv"></div>
+                  <div class="holo-karte__zeilen"><i></i><i></i><i></i></div>
+                  <div class="holo-karte__fuss"><span>Fayzaris-Arena</span><span>dein <b>★</b></span></div>
+                </div>
+                <div class="holo-karte__folie"></div>
+                <div class="holo-karte__glanz"></div>
+              </div>
+            </div>
+            <h3>Karte nach deinem Motiv</h3>
+            <p>Dein Bild als holografische Karte, fertig in 3–9 Werktagen.</p>
+          </a>
+          <a class="kollektion" href="produkte.html?kategorie=Digitale%20Karten">
+            <div class="kollektion__bild">
+              <div class="holo-karte holo-karte--digital" aria-hidden="true">
+                <div class="holo-karte__rahmen">
+                  <div class="holo-karte__name"></div>
+                  <div class="holo-karte__motiv"></div>
+                  <div class="holo-karte__zeilen"><i></i><i></i><i></i></div>
+                  <div class="holo-karte__fuss"><span>Fayzaris-Arena</span><span>PNG <b>★</b></span></div>
+                </div>
+                <div class="holo-karte__folie"></div>
+                <div class="holo-karte__glanz"></div>
+              </div>
+            </div>
+            <h3>Digitale Karten</h3>
+            <p>Als Datei per E-Mail, direkt nach der Zahlung.</p>
+          </a>
         </div>
       </div>
     </section>
 
     <section class="abschnitt abschnitt--flaeche">
-      <div class="container text-mitte schmal">
-        <h2>Newsletter</h2>
-        <p class="leise">Neuigkeiten und Angebote direkt in dein Postfach.</p>
-        <form class="newsletter" data-platzhalter="Newsletter ist noch nicht verbunden.">
-          <input type="email" placeholder="Deine E-Mail-Adresse" aria-label="E-Mail-Adresse" required>
-          <button class="btn" type="submit">Anmelden</button>
-        </form>
+      <div class="container versprechen">
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><path d="M8.2 8.6 20 17.5M8.2 15.4 20 6.5"/></svg>
+          <h3>Von Hand geschnitten</h3>
+          <p>Jede Karte wird einzeln zugeschnitten.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4l1.8 6.2L19 12l-6.2 1.8L11 20l-1.8-6.2L3 12l6.2-1.8z"/><path d="M19 2.5v4M17 4.5h4"/></svg>
+          <h3>Gedruckt auf Holofolie</h3>
+          <p>Der Glanz kommt aus der Folie, nicht aus dem Bild.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5S9.4 5.9 12 3.5z"/></svg>
+          <h3>Versand weltweit</h3>
+          <p>Im Toploader verschickt. Deutschland kostenlos, sonst 5,90 €.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10.5h-8.5L7 19v-3.5H4z"/></svg>
+          <h3>Persönlicher Service</h3>
+          <p>Fayzaris ist für dich da</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="abschnitt">
+      <div class="container zwei-spalten">
+        <div class="kartenpaar" aria-hidden="true">
+          <div class="holo-karte holo-karte--motiv">
+            <div class="holo-karte__rahmen">
+              <div class="holo-karte__name"></div>
+              <div class="holo-karte__motiv"></div>
+              <div class="holo-karte__zeilen"><i></i><i></i><i></i></div>
+              <div class="holo-karte__fuss"><span>Fayzaris-Arena</span><span>007 <b>★</b></span></div>
+            </div>
+            <div class="holo-karte__folie"></div>
+            <div class="holo-karte__glanz"></div>
+          </div>
+          <div class="holo-karte">
+            <div class="holo-karte__rahmen">
+              <div class="holo-karte__name"></div>
+              <div class="holo-karte__motiv"></div>
+              <div class="holo-karte__zeilen"><i></i><i></i><i></i></div>
+              <div class="holo-karte__fuss"><span>Fayzaris-Arena</span><span>024 <b>★</b></span></div>
+            </div>
+            <div class="holo-karte__folie"></div>
+            <div class="holo-karte__glanz"></div>
+          </div>
+        </div>
+        <div>
+          <h2>Gestaltet am Bildschirm, geschnitten von Hand.</h2>
+          <p class="leise">Die Motive entstehen digital. Gedruckt wird auf Holofolie, danach wird jede Karte mit Schneidemaschine und Schere einzeln zugeschnitten. Deshalb glänzt jede Karte im Licht anders, je nachdem, wie du sie hältst.</p>
+          <a class="btn btn--rahmen" href="ueber-uns.html">Mehr über Fayzaris Arena</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="abschnitt abschnitt--flaeche">
+      <div class="container schmal text-mitte">
+        <h2>Eine Karte mit deinem eigenen Motiv?</h2>
+        <p class="leise">Schreib, was du dir vorstellst, per E-Mail oder auf Instagram.</p>
+        <div class="knoepfe">
+          <a class="btn" href="kontakt.html">Kontakt aufnehmen</a>
+          <a class="btn btn--rahmen" href="https://www.instagram.com/fayzaris_arena/" rel="noopener">Instagram</a>
+        </div>
       </div>
     </section>
   </main>

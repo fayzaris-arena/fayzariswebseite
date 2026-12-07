@@ -5,7 +5,7 @@
 
 const NAV = [
   { href: "index.html", text: "Start" },
-  { href: "produkte.html", text: "Produkte" },
+  { href: "produkte.html", text: "Karten" },
   { href: "ueber-uns.html", text: "Über Fayzaris Arena" },
   { href: "kontakt.html", text: "Kontakt" }
 ];
@@ -18,7 +18,7 @@ const LAENDER_CODES = (
   "KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ " +
   "NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW " +
   "SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ " +
-  "UA UG US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW"
+  "UA UG US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW"
 ).split(" ");
 const LAND_SCHLUESSEL = "lieferland";
 
@@ -48,13 +48,61 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, (z) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z]));
 }
 
+/* Ohne Foto wird eine Karte in der Vitrine gezeichnet (Format 4:5, wie Instagram-Bilder) */
+let bildZaehler = 0;
 function produktBild(p) {
-  if (p.bild) return `<img src="${esc(p.bild)}" alt="${esc(p.name)}" loading="lazy" style="width:100%;height:100%;object-fit:cover">`;
-  return `<svg viewBox="0 0 400 400" role="img" aria-label="${esc(p.name)} (Platzhalterbild)" preserveAspectRatio="xMidYMid slice">
-    <rect width="400" height="400" fill="${esc(p.farbe || "#e5e5e5")}"/>
-    <circle cx="200" cy="175" r="78" fill="#fff" fill-opacity=".45"/>
-    <rect x="120" y="275" width="160" height="14" rx="7" fill="#000" fill-opacity=".08"/>
+  if (p.bild) return `<img src="${esc(p.bild)}" alt="${esc(p.name)}" loading="lazy">`;
+  const n = ++bildZaehler;
+  const f = esc(p.farbe || "#c9c3e6");
+  return `<svg viewBox="0 0 400 500" role="img" aria-label="${esc(p.name)} (Platzhalterbild)" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <radialGradient id="pb-licht-${n}" cx="50%" cy="0%" r="95%"><stop offset="0" stop-color="#ffffff"/><stop offset=".72" stop-color="#efeef2"/></radialGradient>
+      <linearGradient id="pb-holo-${n}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#8ff3ff"/><stop offset=".25" stop-color="#c7a6ff"/><stop offset=".5" stop-color="#ffb1d8"/><stop offset=".75" stop-color="#ffe9a6"/><stop offset="1" stop-color="#a6ffd4"/>
+      </linearGradient>
+      <linearGradient id="pb-motiv-${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${f}"/><stop offset="1" stop-color="#3d2f63"/></linearGradient>
+      <filter id="pb-schatten-${n}" x="-30%" y="-20%" width="160%" height="150%"><feDropShadow dx="0" dy="16" stdDeviation="13" flood-color="#241848" flood-opacity=".32"/></filter>
+    </defs>
+    <rect width="400" height="500" fill="url(#pb-licht-${n})"/>
+    <rect x="95" y="103" width="210" height="293" rx="10" fill="#17141f" filter="url(#pb-schatten-${n})"/>
+    <rect x="104.5" y="112.5" width="191" height="274" rx="6" fill="none" stroke="#fff" stroke-opacity=".25"/>
+    <rect x="114" y="125" width="112" height="9" rx="2" fill="#fff" fill-opacity=".6"/>
+    <rect x="114" y="144" width="172" height="129" rx="3" fill="url(#pb-motiv-${n})"/>
+    <rect x="114" y="289" width="172" height="5" rx="2" fill="#fff" fill-opacity=".25"/>
+    <rect x="114" y="302" width="140" height="5" rx="2" fill="#fff" fill-opacity=".25"/>
+    <rect x="114" y="315" width="104" height="5" rx="2" fill="#fff" fill-opacity=".25"/>
+    <rect x="114" y="368" width="62" height="4" rx="2" fill="#fff" fill-opacity=".55"/>
+    <circle cx="281" cy="370" r="3" fill="#b8975a"/>
+    <rect x="95" y="103" width="210" height="293" rx="10" fill="url(#pb-holo-${n})" fill-opacity=".3" style="mix-blend-mode:screen"/>
   </svg>`;
+}
+
+/* ---------- Holografische Karte: fängt das Licht, wenn man sie bewegt ---------- */
+function baueHolo() {
+  const ruhig = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("[data-holo]").forEach((karte) => {
+    const flaeche = karte.closest("[data-holo-flaeche]") || karte;
+    const setze = (e) => {
+      const r = karte.getBoundingClientRect();
+      const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      karte.classList.add("bewegt", "beruehrt");
+      karte.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+      karte.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+      if (!ruhig) {
+        karte.style.setProperty("--rx", `${((0.5 - y) * 14).toFixed(2)}deg`);
+        karte.style.setProperty("--ry", `${((x - 0.5) * 18).toFixed(2)}deg`);
+      }
+    };
+    const zurueck = () => {
+      karte.classList.remove("bewegt");
+      karte.style.setProperty("--rx", "0deg");
+      karte.style.setProperty("--ry", "0deg");
+    };
+    flaeche.addEventListener("pointermove", setze);
+    flaeche.addEventListener("pointerleave", zurueck);
+    flaeche.addEventListener("pointercancel", zurueck);
+  });
 }
 
 function zeigeToast(text) {
@@ -102,23 +150,24 @@ function baueLayout() {
 
   const kopf = document.getElementById("kopf");
   if (kopf) {
+    const stern = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0l1.9 6.1L16 8l-6.1 1.9L8 16l-1.9-6.1L0 8l6.1-1.9z"/></svg>`;
     kopf.outerHTML = `
-      ${SHOP.ankuendigung ? `<div class="ankuendigung">${esc(SHOP.ankuendigung)}</div>` : ""}
+      ${SHOP.ankuendigung ? `<div class="ankuendigung">${stern}<span>${esc(SHOP.ankuendigung)}</span></div>` : ""}
       <header class="kopf">
         <div class="container kopf__innen">
-          <a class="logo" href="index.html">${esc(SHOP.name)}</a>
+          <button class="menue-knopf" aria-label="Menü öffnen" aria-expanded="false" aria-controls="hauptnav">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+          </button>
           <nav class="nav" id="hauptnav" aria-label="Hauptmenü">
             ${NAV.map((n) => `<a href="${n.href}"${n.href === seite ? ' aria-current="page"' : ""}>${n.text}</a>`).join("")}
           </nav>
+          <a class="logo" href="index.html">${esc(SHOP.marke || SHOP.name)}</a>
           <div class="kopf__aktionen">
             <a class="warenkorb-link" href="warenkorb.html" aria-label="Warenkorb">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5.5 8h13l-1 12h-11l-1-12z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
               <span class="text">Warenkorb</span>
               <span class="warenkorb-zahl">0</span>
             </a>
-            <button class="menue-knopf" aria-label="Menü öffnen" aria-expanded="false" aria-controls="hauptnav">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-            </button>
           </div>
         </div>
       </header>`;
@@ -135,11 +184,11 @@ function baueLayout() {
     fuss.outerHTML = `
       <footer class="fuss">
         <div class="container">
-          <div class="fuss__raster" style="grid-template-columns:1fr 1fr">
-            <div style="grid-column:auto">
+          <div class="fuss__raster">
+            <div>
               <h3>Shop</h3>
               <ul>
-                <li><a href="produkte.html">Alle Produkte</a></li>
+                <li><a href="produkte.html">Alle Karten</a></li>
                 <li><a href="warenkorb.html">Warenkorb</a></li>
                 <li><a href="versand-zahlung.html">Versand &amp; Zahlung</a></li>
               </ul>
@@ -149,11 +198,17 @@ function baueLayout() {
               <ul>
                 <li><a href="ueber-uns.html">Über Fayzaris Arena</a></li>
                 <li><a href="kontakt.html">Kontakt</a></li>
+                ${SHOP.instagram ? `<li><a href="${esc(SHOP.instagram)}" rel="noopener">Instagram</a></li>` : ""}
+              </ul>
+            </div>
+            <div>
+              <h3>Rechtliches</h3>
+              <ul>
                 <li><a href="impressum.html">Impressum</a></li>
                 <li><a href="datenschutz.html">Datenschutz</a></li>
                 <li><a href="agb.html">AGB</a></li>
                 <li><a href="widerruf.html">Widerrufsbelehrung</a></li>
-                <li><a class="btn btn--klein" style="background:var(--farbe-akzent);border-color:var(--farbe-akzent);color:#000;margin-top:.4rem" href="widerruf.html#widerrufen">Bestellung widerrufen</a></li>
+                <li><a class="widerruf-knopf" href="widerruf.html#widerrufen">Bestellung widerrufen</a></li>
               </ul>
             </div>
           </div>
@@ -185,13 +240,16 @@ function baueRaster() {
       const liste = PRODUKTE.filter((p) => !kat || p.kategorie === kat).slice(0, limit);
       raster.innerHTML = liste.map(produktKarte).join("");
     };
-    zeichne("");
 
     const filter = document.querySelector("[data-filter]");
+    const kategorien = [...new Set(PRODUKTE.map((p) => p.kategorie))];
+    const wunsch = new URLSearchParams(location.search).get("kategorie");
+    const start = filter && kategorien.includes(wunsch) ? wunsch : "";
+    zeichne(start);
+
     if (filter) {
-      const kategorien = [...new Set(PRODUKTE.map((p) => p.kategorie))];
-      filter.innerHTML = [`<button class="aktiv" data-kat="">Alle</button>`]
-        .concat(kategorien.map((k) => `<button data-kat="${esc(k)}">${esc(k)}</button>`)).join("");
+      filter.innerHTML = [`<button class="${start ? "" : "aktiv"}" data-kat="">Alle</button>`]
+        .concat(kategorien.map((k) => `<button class="${k === start ? "aktiv" : ""}" data-kat="${esc(k)}">${esc(k)}</button>`)).join("");
       filter.addEventListener("click", (e) => {
         const b = e.target.closest("button");
         if (!b) return;
@@ -211,7 +269,7 @@ function baueProduktseite() {
   document.title = `${p.name} – ${SHOP.name}`;
 
   ziel.innerHTML = `
-    <nav class="brotkrumen" aria-label="Pfad"><a href="index.html">Start</a> / <a href="produkte.html">Produkte</a> / ${esc(p.name)}</nav>
+    <nav class="brotkrumen" aria-label="Pfad"><a href="index.html">Start</a> / <a href="produkte.html">Karten</a> / ${esc(p.name)}</nav>
     <div class="produkt">
       <div class="produkt__bild">${produktBild(p)}</div>
       <div>
@@ -368,6 +426,7 @@ function baueFormulare() {
 
 document.addEventListener("DOMContentLoaded", () => {
   baueLayout();
+  baueHolo();
   baueRaster();
   baueProduktseite();
   baueWarenkorb();

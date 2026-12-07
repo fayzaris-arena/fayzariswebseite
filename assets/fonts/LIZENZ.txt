@@ -1,0 +1,7 @@
+Schriften auf dieser Website (lokal ausgeliefert, kein externer Server):
+
+Cardo – Copyright (c) 2002-2011, David J. Perry.
+DM Sans – Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts).
+
+Beide stehen unter der SIL Open Font License 1.1 (siehe OFL-Cardo.txt und OFL-DMSans.txt).
+Die Dateien wurden für diese Website auf lateinische Zeichen reduziert und als WOFF gespeichert.
