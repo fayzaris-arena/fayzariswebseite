@@ -649,10 +649,11 @@ p { margin: 0 0 1em; }
 @media (max-width: 900px) { .ablauf { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 420px) { .ablauf { grid-template-columns: 1fr; } }
 
-.tk-beispiele { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
-.tk-beispiel { position: relative; margin: 0; aspect-ratio: 5 / 7; overflow: hidden; background: var(--farbe-flaeche); }
-.tk-beispiel img, .tk-beispiel svg { width: 100%; height: 100%; object-fit: cover; }
-@media (max-width: 700px) { .tk-beispiele { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; } }
+.tk-kunden { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+.tk-kunde { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; background: var(--farbe-flaeche); }
+.tk-kunde img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 900px) { .tk-kunden { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .tk-kunden { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; } }
 
 /* ---------- Anime-Trainerkarte: Konfigurator ---------- */
 :root:has(.konfig__preisleiste) { scroll-padding-bottom: 5.5rem; }
@@ -681,6 +682,17 @@ p { margin: 0 0 1em; }
 .konfig-schritt__weiter { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: 1.5rem; }
 .konfig__fehlt { font-size: .85rem; color: var(--farbe-text-leise); }
 .konfig__tipp { margin: 1rem 0 .75rem; font-size: .9rem; color: var(--farbe-text-leise); }
+.konfig__tipp--klein { margin-top: .5rem; font-size: .8rem; }
+.konfig__tipp a, .konfig__wunsch a { color: inherit; }
+.konfig__gruppe { margin-top: 1.4rem; }
+.konfig__gruppe--erste { margin-top: 0; }
+.konfig__label { display: block; margin-bottom: .55rem; font-size: .9rem; font-weight: 500; }
+.konfig__feld--erstes { margin-top: 0; }
+.konfig__wunsch { margin: 1.1rem 0 0; font-size: .9rem; color: var(--farbe-text-leise); }
+.konfig__staffel { width: 100%; max-width: 22rem; margin-top: .9rem; border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.konfig__staffel caption { margin-bottom: .3rem; font-weight: 500; text-align: left; }
+.konfig__staffel td { padding: .3rem 0; border-bottom: 1px solid var(--farbe-rand); color: var(--farbe-text-leise); }
+.konfig__staffel td:last-child { text-align: right; }
 .konfig__warnung { margin: .75rem 0 0; padding: .7rem .9rem; border-left: 2px solid var(--farbe-akzent); background: var(--farbe-flaeche); font-size: .9rem; }
 @media (max-width: 520px) { .konfig-schritt__inhalt { padding-left: 0; } }
 
@@ -748,13 +760,13 @@ p { margin: 0 0 1em; }
 .konfig__feld input::placeholder, .konfig__feld textarea::placeholder { color: #a3a2aa; }
 .konfig__feld input:focus, .konfig__feld textarea:focus { outline: 1px solid var(--farbe-primaer); border-color: var(--farbe-primaer); }
 
-.hg-raster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.hg-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: .75rem; }
 .hg-kachel { display: flex; flex-direction: column; gap: .45rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .hg-kachel__bild {
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 1;
+  aspect-ratio: 5 / 7;
   border: 1px solid var(--farbe-rand);
   background-size: cover;
   background-position: center;
@@ -800,7 +812,7 @@ p { margin: 0 0 1em; }
   background: rgba(255, 255, 255, .96);
 }
 .konfig__preisleiste strong { font-size: 1.25rem; font-weight: 500; font-variant-numeric: tabular-nums; }
-.konfig__preisleiste a { margin-left: auto; font-size: .85rem; }
+.konfig__versand { margin-left: auto; font-size: .8rem; line-height: 1.4; text-align: right; color: var(--farbe-text-leise); }
 
 .konfig-erfolg { padding: 1.75rem; background: var(--farbe-flaeche); outline: none; }
 .konfig-erfolg h3 { margin-bottom: .4rem; }

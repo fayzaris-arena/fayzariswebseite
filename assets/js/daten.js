@@ -9,13 +9,13 @@
 const SHOP = {
   name: "Fayzaris-Arena",
   marke: "Fayzaris Arena",
-  ankuendigung: "Versand in Deutschland kostenlos, weltweit 5,90 €",
+  ankuendigung: "Versand in Deutschland ohne Zusatzkosten, weltweit 9,90 €",
   email: "fayzaris@outlook.de",
   telefon: "+49 176 32699321",
   adresse: "Britzer Damm 148, 12347 Berlin",
   instagram: "https://www.instagram.com/fayzaris_arena/",
   waehrung: "EUR",
-  versandkosten: 5.90,
+  versandkosten: 9.90,
   versandFreiLand: "DE"
 };
 
@@ -26,41 +26,65 @@ const SHOP = {
 const TRAINERKARTE = {
   id: "trainerkarte",
   name: "Anime-Trainerkarte nach deinem Foto",
-  kurz: "Du als Anime-Trainer, mit deinem Haustier oder einer Fantasie-Kreatur an deiner Seite. Gedruckt auf Holofolie und von Hand geschnitten.",
+  kurz: "Du als Trainer im Anime-Zeichenstil, mit einem Haustier oder einer Fantasie-Kreatur an deiner Seite. Handgemachte Sammelkarte mit Holo-Effekt!",
 
   preise: {
-    grund: 24.90,              // 1 Figur, Halbkörper
+    grund: 24.90,              // 1 Figur
     proFigur: 7.00,            // jede weitere Figur (Person, Haustier oder Kreatur)
-    ganzkoerper: 5.00,         // Aufpreis Ganzkörper
     eigenerHintergrund: 5.00,  // Aufpreis eigener Hintergrund-Wunsch
-    fertigesBild: 19.90        // Druck eines fertigen Bildes des Kunden
+    fertigesBild: 19.90,       // eigenes Bild des Kunden als Karte
+    jumbo: 29.90               // zusätzliche Jumbo-Karte
+  },
+
+  /* Weitere Exemplare derselben Karte (Staffel: jedes Exemplar kostet den Preis seiner Stufe).
+     "ab" = ab dem wievielten Exemplar der Preis gilt. Nie unter 4,90 €. */
+  exemplare: {
+    max: 999,
+    stufen: [
+      { ab: 2,   preis: 9.90 },
+      { ab: 5,   preis: 7.90 },
+      { ab: 10,  preis: 6.90 },
+      { ab: 25,  preis: 5.90 },
+      { ab: 50,  preis: 5.40 },
+      { ab: 100, preis: 4.90 }
+    ]
   },
 
   maxFiguren: 4,      // Personen + Haustiere + Kreaturen zusammen
   maxPersonen: 3,
   maxHaustiere: 3,
   maxKreaturen: 3,
+  nameMax: 24,        // Zeichen für den Kartennamen
 
-  entwurf: "Du bekommst innerhalb von 48 Stunden 2 Entwürfe per E-Mail. Eine Korrekturrunde ist inklusive. Gedruckt wird erst nach deiner Freigabe.",
-  lieferzeit: "Nach deiner Freigabe fertige ich die Karte in 3–9 Werktagen an, dazu kommt die Versanddauer.",
+  effekttext: "Ziehe 5 Karten.",
+  entwurf: "Du bekommst einen Entwurf per E-Mail. Eine Korrekturrunde ist inklusive. Die Karte wird erst nach deinem Okay erstellt.",
+  lieferzeit: "Nach deiner Freigabe fertigt Fayzaris die Karte in 2–12 Werktagen an. Je nach Bestellmenge kann es länger dauern. In dem Fall wirst du per E-Mail informiert. Dazu kommt die Versanddauer.",
 
   /* Produktfotos (rechts, mit Galerie darunter). Format wie die Karte: Hochformat 5:7.
      Beispiel: bilder: ["assets/img/trainerkarte/01.webp", "assets/img/trainerkarte/02.webp"] */
   bilder: [],
 
-  /* Beispielkarten unter dem Konfigurator. Werden als „Beispiele“ gekennzeichnet. */
-  beispiele: [],
+  /* Fotos früherer Kunden (Einverständnis für Werbung liegt laut Inhaber vor). Format 4:5. */
+  kundenfotos: [
+    { bild: "assets/img/kunden/kunde-01.webp", alt: "Kundin mit ihrer handgemachten Trainerkarte" },
+    { bild: "assets/img/kunden/kunde-02.webp", alt: "Kundin mit ihrer handgemachten Trainerkarte" },
+    { bild: "assets/img/kunden/kunde-03.webp", alt: "Kundin mit ihrer handgemachten Trainerkarte" },
+    { bild: "assets/img/kunden/kunde-04.webp", alt: "Kundin mit ihrer handgemachten Trainerkarte" },
+    { bild: "assets/img/kunden/kunde-05.webp", alt: "Kundin mit ihrer handgemachten Trainerkarte" },
+    { bild: "assets/img/kunden/kunde-06.webp", alt: "Handgemachte Trainerkarte in Nahaufnahme" },
+    { bild: "assets/img/kunden/kunde-07.webp", alt: "Handgemachte Trainerkarte in Nahaufnahme" }
+  ],
 
-  /* Hintergründe. "bild" später als Pfad zu einem quadratischen Bild, sonst wird "farben" als Verlauf gezeigt. */
+  /* Hintergründe (Hochformat wie die Karte). Ohne "bild" wird "farben" als Verlauf gezeigt. */
   hintergruende: [
-    { id: "holo",      name: "Holo-Regenbogen", farben: "linear-gradient(135deg,#8ff3ff,#c7a6ff 30%,#ffb1d8 55%,#ffe9a6 78%,#a6ffd4)", bild: "" },
-    { id: "galaxie",   name: "Galaxie",         farben: "radial-gradient(circle at 70% 25%,#ffffff 0 1.5%,transparent 2%),radial-gradient(circle at 25% 60%,#ffffff 0 1%,transparent 1.5%),linear-gradient(160deg,#1b1640,#3b2a7a 55%,#7a4fd1)", bild: "" },
-    { id: "wald",      name: "Zauberwald",      farben: "linear-gradient(170deg,#e4f5cf,#6fae5c 45%,#1f4a2c)", bild: "" },
-    { id: "vulkan",    name: "Vulkan",          farben: "linear-gradient(170deg,#ffd27a,#f0662e 50%,#5e170f)", bild: "" },
-    { id: "wasser",    name: "Unterwasser",     farben: "linear-gradient(180deg,#bff6ff,#2aa6c9 50%,#0b3d66)", bild: "" },
-    { id: "gewitter",  name: "Gewitter",        farben: "linear-gradient(160deg,#fff3a6,#f2c230 30%,#55555f 65%,#24242c)", bild: "" },
-    { id: "kirsche",   name: "Kirschblüte",     farben: "radial-gradient(circle at 30% 30%,#ffffff 0 4%,transparent 4.5%),linear-gradient(170deg,#fff0f5,#ffc2d8 55%,#ee86b0)", bild: "" },
-    { id: "neon",      name: "Neon-Stadt",      farben: "linear-gradient(170deg,#ff4fb8,#7a3cff 50%,#13c8e8)", bild: "" }
+    { id: "holo",     name: "Holo-Regenbogen", bild: "assets/img/trainerkarte/hintergruende/holo.webp",     farben: "linear-gradient(135deg,#8ff3ff,#c7a6ff,#ffb1d8,#ffe9a6,#a6ffd4)" },
+    { id: "galaxie",  name: "Galaxie",         bild: "assets/img/trainerkarte/hintergruende/galaxie.webp",  farben: "linear-gradient(160deg,#1b1640,#3b2a7a 55%,#7a4fd1)" },
+    { id: "wald",     name: "Zauberwald",      bild: "assets/img/trainerkarte/hintergruende/wald.webp",     farben: "linear-gradient(170deg,#e4f5cf,#6fae5c 45%,#1f4a2c)" },
+    { id: "vulkan",   name: "Vulkan",          bild: "assets/img/trainerkarte/hintergruende/vulkan.webp",   farben: "linear-gradient(170deg,#ffd27a,#f0662e 50%,#5e170f)" },
+    { id: "wasser",   name: "Unterwasser",     bild: "assets/img/trainerkarte/hintergruende/wasser.webp",   farben: "linear-gradient(180deg,#bff6ff,#2aa6c9 50%,#0b3d66)" },
+    { id: "gewitter", name: "Gewitter",        bild: "assets/img/trainerkarte/hintergruende/gewitter.webp", farben: "linear-gradient(160deg,#fff3a6,#f2c230 30%,#55555f 65%,#24242c)" },
+    { id: "kirsche",  name: "Kirschblüte",     bild: "assets/img/trainerkarte/hintergruende/kirsche.webp",  farben: "linear-gradient(170deg,#fff0f5,#ffc2d8 55%,#ee86b0)" },
+    { id: "neon",     name: "Neon-Stadt",      bild: "assets/img/trainerkarte/hintergruende/neon.webp",     farben: "linear-gradient(170deg,#ff4fb8,#7a3cff 50%,#13c8e8)" }
   ],
 
   /* Vorschläge zum Antippen im Szenen-Schritt */

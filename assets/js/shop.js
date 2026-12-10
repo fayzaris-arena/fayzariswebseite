@@ -397,11 +397,11 @@ function baueWarenkorb() {
                   ${x.option ? `<div class="leise" style="font-size:.9rem">${esc(p.optionen ? p.optionen.name : "Option")}: ${esc(x.option)}</div>` : ""}
                   ${x.zeilen && x.zeilen.length ? `<ul class="wk-posten__details">${x.zeilen.map((z) => `<li>${esc(z)}</li>`).join("")}</ul>` : ""}
                   <div class="wk-posten__aktionen">
-                    <div class="menge">
+                    ${x.key ? "" : `<div class="menge">
                       <button type="button" data-i="${i}" data-d="-1" aria-label="Weniger">−</button>
                       <input type="number" min="1" value="${x.menge}" data-i="${i}" aria-label="Menge" inputmode="numeric">
                       <button type="button" data-i="${i}" data-d="1" aria-label="Mehr">+</button>
-                    </div>
+                    </div>`}
                     <button class="link-knopf" data-entfernen="${i}">Entfernen</button>
                   </div>
                 </div>
