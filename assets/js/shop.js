@@ -44,6 +44,9 @@ function laenderOptionen(aktiv) {
 const preisFormat = new Intl.NumberFormat("de-DE", { style: "currency", currency: SHOP.waehrung });
 const preis = (wert) => preisFormat.format(wert);
 const findeProdukt = (id) => PRODUKTE.find((p) => p.id === id);
+const sichtbareProdukte = () => PRODUKTE.filter((p) => !p.versteckt);
+const produktLink = (p) => p.link || `produkt.html?id=${encodeURIComponent(p.id)}`;
+const preisText = (p) => (p.ab ? "ab " : "") + preis(p.preis);
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (z) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z]));
 }
@@ -118,6 +121,36 @@ function zeigeToast(text) {
   clearTimeout(t._timer);
   t._timer = setTimeout(() => t.classList.remove("sichtbar"), 2500);
 }
+
+/* ---------- Fotos zu Bestellungen (im Browser gespeichert, IndexedDB) ---------- */
+const FotoDB = {
+  _db: null,
+  oeffnen() {
+    if (!this._db) {
+      this._db = new Promise((ok, fehler) => {
+        if (!window.indexedDB) return fehler(new Error("kein IndexedDB"));
+        const anfrage = indexedDB.open("fayzaris", 1);
+        anfrage.onupgradeneeded = () => anfrage.result.createObjectStore("fotos");
+        anfrage.onsuccess = () => ok(anfrage.result);
+        anfrage.onerror = () => fehler(anfrage.error);
+      });
+    }
+    return this._db;
+  },
+  async _tx(modus, arbeit) {
+    const db = await this.oeffnen();
+    return new Promise((ok, fehler) => {
+      const tx = db.transaction("fotos", modus);
+      const ergebnis = arbeit(tx.objectStore("fotos"));
+      tx.oncomplete = () => ok(ergebnis && "result" in ergebnis ? ergebnis.result : undefined);
+      tx.onerror = () => fehler(tx.error);
+      tx.onabort = () => fehler(tx.error);
+    });
+  },
+  speichern(schluessel, blob) { return this._tx("readwrite", (s) => { s.put(blob, schluessel); }); },
+  laden(schluessel) { return this._tx("readonly", (s) => s.get(schluessel)); },
+  loeschen(praefix) { return this._tx("readwrite", (s) => { s.delete(IDBKeyRange.bound(praefix, praefix + "\uffff")); }); }
+};
 
 /* ---------- Warenkorb (im Browser gespeichert) ---------- */
 const WK_SCHLUESSEL = "warenkorb";
@@ -226,23 +259,24 @@ function baueLayout() {
 /* ---------- Produktraster ---------- */
 function produktKarte(p) {
   return `
-    <a class="karte" href="produkt.html?id=${encodeURIComponent(p.id)}">
+    <a class="karte" href="${produktLink(p)}">
       <div class="karte__bild">${produktBild(p)}${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ""}</div>
       <h3 class="karte__name">${esc(p.name)}</h3>
-      <div class="karte__preis">${preis(p.preis)}${p.preisAlt ? `<span class="preis-alt">${preis(p.preisAlt)}</span>` : ""}</div>
+      <div class="karte__preis">${preisText(p)}${p.preisAlt ? `<span class="preis-alt">${preis(p.preisAlt)}</span>` : ""}</div>
     </a>`;
 }
 
 function baueRaster() {
   document.querySelectorAll("[data-produkt-raster]").forEach((raster) => {
-    const limit = parseInt(raster.dataset.limit, 10) || PRODUKTE.length;
+    const alle = sichtbareProdukte();
+    const limit = parseInt(raster.dataset.limit, 10) || alle.length;
     const zeichne = (kat) => {
-      const liste = PRODUKTE.filter((p) => !kat || p.kategorie === kat).slice(0, limit);
+      const liste = alle.filter((p) => !kat || p.kategorie === kat).slice(0, limit);
       raster.innerHTML = liste.map(produktKarte).join("");
     };
 
     const filter = document.querySelector("[data-filter]");
-    const kategorien = [...new Set(PRODUKTE.map((p) => p.kategorie))];
+    const kategorien = [...new Set(alle.map((p) => p.kategorie))];
     const wunsch = new URLSearchParams(location.search).get("kategorie");
     const start = filter && kategorien.includes(wunsch) ? wunsch : "";
     zeichne(start);
@@ -265,7 +299,8 @@ function baueProduktseite() {
   const ziel = document.querySelector("[data-produktseite]");
   if (!ziel) return;
   const id = new URLSearchParams(location.search).get("id");
-  const p = findeProdukt(id) || PRODUKTE[0];
+  const p = findeProdukt(id) || sichtbareProdukte()[0];
+  if (p.link) { location.replace(p.link); return; }
   document.title = `${p.name} – ${SHOP.name}`;
 
   ziel.innerHTML = `
@@ -303,7 +338,7 @@ function baueProduktseite() {
     </div>
     <section class="abschnitt" style="padding-top:0">
       <h2>Das könnte dir auch gefallen</h2>
-      <div class="produkt-raster">${PRODUKTE.filter((x) => x.id !== p.id).slice(0, 4).map(produktKarte).join("")}</div>
+      <div class="produkt-raster">${sichtbareProdukte().filter((x) => x.id !== p.id).slice(0, 4).map(produktKarte).join("")}</div>
     </section>`;
 
   const optionen = ziel.querySelector("[data-optionen]");
@@ -331,18 +366,21 @@ function baueWarenkorb() {
   const ziel = document.querySelector("[data-warenkorb]");
   if (!ziel) return;
 
+  /* Konfigurierte Karten tragen ihren eigenen Preis und eine Kurzbeschreibung mit */
+  const stueckpreis = (x) => (x.key && typeof x.preis === "number" ? x.preis : findeProdukt(x.id).preis);
+
   const zeichne = () => {
     const posten = wkLaden().filter((x) => findeProdukt(x.id));
     if (!posten.length) {
       ziel.innerHTML = `
         <div class="text-mitte" style="padding:3rem 0">
           <p class="leise">Dein Warenkorb ist leer.</p>
-          <a class="btn" href="produkte.html">Weiter einkaufen</a>
+          <a class="btn" href="${produktLink(sichtbareProdukte()[0] || PRODUKTE[0])}">Karte gestalten</a>
         </div>`;
       return;
     }
     const land = landLaden();
-    const zwischensumme = posten.reduce((s, x) => s + findeProdukt(x.id).preis * x.menge, 0);
+    const zwischensumme = posten.reduce((s, x) => s + stueckpreis(x) * x.menge, 0);
     const versand = land === SHOP.versandFreiLand ? 0 : SHOP.versandkosten;
 
     ziel.innerHTML = `
@@ -350,12 +388,14 @@ function baueWarenkorb() {
         <ul class="wk-liste">
           ${posten.map((x, i) => {
             const p = findeProdukt(x.id);
+            const link = produktLink(p);
             return `
               <li class="wk-posten">
-                <a class="wk-posten__bild" href="produkt.html?id=${encodeURIComponent(p.id)}">${produktBild(p)}</a>
+                <a class="wk-posten__bild" href="${link}"${x.key && x.fotos && x.fotos.length ? ` data-foto="${esc(x.key)}/0"` : ""}>${produktBild(p)}</a>
                 <div>
-                  <a class="wk-posten__name" href="produkt.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a>
+                  <a class="wk-posten__name" href="${link}">${esc(p.name)}</a>
                   ${x.option ? `<div class="leise" style="font-size:.9rem">${esc(p.optionen ? p.optionen.name : "Option")}: ${esc(x.option)}</div>` : ""}
+                  ${x.zeilen && x.zeilen.length ? `<ul class="wk-posten__details">${x.zeilen.map((z) => `<li>${esc(z)}</li>`).join("")}</ul>` : ""}
                   <div class="wk-posten__aktionen">
                     <div class="menge">
                       <button type="button" data-i="${i}" data-d="-1" aria-label="Weniger">−</button>
@@ -365,7 +405,7 @@ function baueWarenkorb() {
                     <button class="link-knopf" data-entfernen="${i}">Entfernen</button>
                   </div>
                 </div>
-                <div class="wk-posten__preis">${preis(p.preis * x.menge)}</div>
+                <div class="wk-posten__preis">${preis(stueckpreis(x) * x.menge)}</div>
               </li>`;
           }).join("")}
         </ul>
@@ -383,6 +423,19 @@ function baueWarenkorb() {
           <button class="btn" style="width:100%" disabled>Zur Kasse</button>
         </aside>
       </div>`;
+
+    /* Hochgeladenes Foto als Vorschaubild zeigen */
+    ziel.querySelectorAll("[data-foto]").forEach(async (el) => {
+      try {
+        const blob = await FotoDB.laden(el.dataset.foto);
+        if (!blob) return;
+        const img = document.createElement("img");
+        img.alt = "Dein hochgeladenes Foto";
+        img.src = URL.createObjectURL(blob);
+        el.innerHTML = "";
+        el.appendChild(img);
+      } catch {}
+    });
   };
 
   ziel.addEventListener("click", (e) => {
@@ -390,7 +443,8 @@ function baueWarenkorb() {
     const b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.entfernen !== undefined) {
-      posten.splice(+b.dataset.entfernen, 1);
+      const weg = posten.splice(+b.dataset.entfernen, 1)[0];
+      if (weg && weg.key) FotoDB.loeschen(weg.key + "/").catch(() => {});
     } else if (b.dataset.d) {
       const x = posten[+b.dataset.i];
       x.menge = Math.max(1, x.menge + parseInt(b.dataset.d, 10));

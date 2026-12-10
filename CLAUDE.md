@@ -14,7 +14,10 @@ Kommunikation mit dem Inhaber auf Deutsch, einfach und ohne Fachjargon.
 ## Wo ändere ich was?
 - Farben, Schriften, Abstände: `assets/css/style.css`, Block `:root` ganz oben
 - Shopname, Kontaktdaten, Ankündigungsleiste, Versandkosten: `assets/js/daten.js` → `SHOP`
-- Produkte: `assets/js/daten.js` → `PRODUKTE` (ohne `bild` wird ein farbiger Platzhalter gezeichnet)
+- Produkte: `assets/js/daten.js` → `PRODUKTE` (ohne `bild` wird ein farbiger Platzhalter gezeichnet, `versteckt: true` blendet aus)
+- Anime-Trainerkarte (Konfigurator auf `trainerkarte.html`): Preise, Höchstzahl Figuren, Hintergründe, Szenen-Vorschläge, Produktfotos und Beispielkarten in `assets/js/daten.js` → `TRAINERKARTE`; Ablauf und Logik in `assets/js/konfigurator.js`
+- Produktfotos/Beispiele/Hintergründe: nach `assets/img/trainerkarte/` (Karten 5:7 als WebP ca. 1000 × 1400 px, Hintergründe quadratisch 600 × 600 px), Pfade in `TRAINERKARTE` eintragen
+- Fotos der Kunden liegen bis zur Kasse nur in deren Browser (IndexedDB, `FotoDB` in `shop.js`); der Preis im Warenkorb kommt vom Konfigurator und muss bei der späteren Kasse auf dem Server neu berechnet werden
 - Menüpunkte: `assets/js/shop.js` → `NAV`; Kopf- und Fußzeile werden dort für alle Seiten erzeugt
 - Lieferländer: `assets/js/shop.js` → `LAENDER_CODES` (Israel ist bewusst nicht enthalten und darf nicht in Rechtstexten erwähnt werden)
 - Seitentexte: die jeweilige `.html`-Datei
@@ -25,6 +28,7 @@ Kommunikation mit dem Inhaber auf Deutsch, einfach und ohne Fachjargon.
 - Bei allem, was Geld, Passwörter oder Verträge betrifft: anhalten und fragen.
 - Keine externen Schriften/Skripte von Drittservern (z. B. Google Fonts) einbinden, ohne zu fragen (Datenschutz).
 - Impressum und Datenschutz sind Platzhalter, bis der Inhaber echte Angaben liefert.
+- Beispielkarten mit KI-Personen nur als „Beispiele“ kennzeichnen, nie als echte Kundenaufträge ausgeben.
 - Wechselt das Hosting oder kommt ein Dienst dazu, den Abschnitt in `datenschutz.html` anpassen.
 
 ## Prüfen nach Änderungen
