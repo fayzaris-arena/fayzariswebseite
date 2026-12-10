@@ -58,48 +58,31 @@
   const freiePlaetze = () => K.maxFiguren - figuren();
   const anzahl = () => (z.mehrere ? z.exemplare : 1);
   const jumbos = () => (z.jumbo ? z.jumboAnzahl : 0);
-  function bearbeitungszeit() {
-    const karten = anzahl() + jumbos();
-    let text = K.bearbeitung[0].text;
-    K.bearbeitung.forEach((b) => { if (karten >= b.abKarten) text = b.text; });
-    return text;
-  }
+  const bearbeitungszeit = () => trainerkarteBearbeitung(konfigObjekt(), K);
 
   function reihenfolge() {
     if (z.modus === "fertig") return ["grund", "fertig", "extras", "uebersicht"];
     return ["grund", "personen", "begleiter", "hintergrund", "szene", "extras", "uebersicht"];
   }
 
-  /* ---------- Preis ---------- */
-  function staffel(n) {
-    /* Preis für Exemplar 2 bis n, aufgeteilt nach Stufen */
-    const teile = [];
-    E.stufen.forEach((s, i) => {
-      const bis = i + 1 < E.stufen.length ? E.stufen[i + 1].ab - 1 : Infinity;
-      const von = s.ab;
-      const menge = Math.max(0, Math.min(n, bis) - von + 1);
-      if (menge) teile.push({ von, bis: Math.min(n, bis), menge, preis: s.preis });
-    });
-    return teile;
+  /* ---------- Konfiguration und Preis (Rechnung in preise.js, gleich wie auf dem Server) ---------- */
+  function konfigObjekt() {
+    return {
+      name: z.name.trim(),
+      sprache: z.sprache === "andere" ? z.spracheText.trim() : (SPRACHEN[z.sprache] || ""),
+      modus: z.modus,
+      personen: z.personen,
+      haustiere: z.haustiere,
+      kreaturen: Array.from({ length: z.kreaturen }, (_, i) => (z.kreaturTexte[i] || "").trim()),
+      hintergrund: z.hintergrund,
+      hintergrundText: z.hintergrundText.trim(),
+      szene: z.szene.trim(),
+      ausschnitt: z.ausschnitt,
+      exemplare: anzahl(),
+      jumbo: jumbos()
+    };
   }
-  function berechne() {
-    const zeilen = [];
-    if (z.modus === "fertig") {
-      zeilen.push(["Dein Bild als Sammelkarte", P.fertigesBild]);
-    } else {
-      const n = Math.max(1, figuren());
-      zeilen.push(["Karte mit 1 Figur", P.grund]);
-      if (n > 1) zeilen.push([`${n - 1} weitere Figur${n > 2 ? "en" : ""} à ${preis(P.proFigur)}`, (n - 1) * P.proFigur]);
-      if (z.hintergrund === "eigen") zeilen.push(["Eigener Hintergrund-Wunsch", P.eigenerHintergrund]);
-      if (z.ausschnitt === "ganz") zeilen.push(["Ganzkörper", P.ganzkoerper]);
-    }
-    staffel(anzahl()).forEach((t) => {
-      const bereich = t.von === t.bis ? `${t.von}.` : `${t.von}.–${t.bis}.`;
-      zeilen.push([`Exemplar ${bereich} (${t.menge} × ${preis(t.preis)})`, t.menge * t.preis]);
-    });
-    if (jumbos()) zeilen.push([`${jumbos()} Jumbo-Karte${jumbos() > 1 ? "n" : ""} à ${preis(P.jumbo)}`, jumbos() * P.jumbo]);
-    return { zeilen, summe: rund(zeilen.reduce((s, x) => s + x[1], 0)) };
-  }
+  const berechne = () => trainerkartePreis(konfigObjekt(), K);
 
   /* ---------- Prüfen, ob ein Schritt fertig ist ---------- */
   function alleFotos(art, n) {
@@ -583,20 +566,7 @@
       preis: berechne().summe,
       zeilen: zusammenfassung(),
       fotos: fotos.map((f) => f[0]),
-      konfig: {
-        name: z.name.trim(),
-        sprache: z.sprache === "andere" ? z.spracheText.trim() : z.sprache,
-        modus: z.modus,
-        personen: z.personen,
-        haustiere: z.haustiere,
-        kreaturen: z.kreaturTexte.slice(0, z.kreaturen).map((t) => t.trim()),
-        hintergrund: z.hintergrund,
-        hintergrundText: z.hintergrundText.trim(),
-        szene: z.szene.trim(),
-        ausschnitt: z.modus === "fertig" ? "" : z.ausschnitt,
-        exemplare: anzahl(),
-        jumbo: jumbos()
-      }
+      konfig: konfigObjekt()
     });
     wkSpeichern(posten);
     z.fertigImKorb = true;

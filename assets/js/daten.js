@@ -46,6 +46,7 @@ const TRAINERKARTE = {
     { abKarten: 100, text: "bis zu 30 Werktage" }
   ],
   versanddauer: { de: "2–5 Werktage", ausland: "4–14 Werktage" },
+  fotoAufbewahrungTage: 90,   // hochgeladene Kundenfotos werden danach automatisch gelöscht
 
   /* Weitere Exemplare derselben Karte (Staffel: jedes Exemplar kostet den Preis seiner Stufe).
      "ab" = ab dem wievielten Exemplar der Preis gilt. Nie unter 4,90 €. */
@@ -134,3 +135,19 @@ const PRODUKTE = [
   { id: "produkt-8", versteckt: true, name: "Produkt Acht", preis: 28.00, kategorie: "Nach deinem Motiv", farbe: "#dcdcd4",
     kurz: "Kurze Beschreibung des Produkts in ein bis zwei Sätzen." }
 ];
+
+/* Lieferländer (ISO-Codes, Namen erscheinen automatisch auf Deutsch).
+   Israel ist bewusst nicht enthalten. */
+const LAENDER_CODES = (
+  "AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ " +
+  "CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR " +
+  "GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IM IN IQ IR IS IT JE JM JO JP " +
+  "KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ " +
+  "NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW " +
+  "SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ " +
+  "UA UG US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW"
+).split(" ");
+
+/* Für die Kasse auf dem Server (Cloudflare Functions) dieselben Daten bereitstellen.
+   Im Browser schadet das nicht. */
+Object.assign(globalThis, { SHOP, TRAINERKARTE, PRODUKTE, LAENDER_CODES });
