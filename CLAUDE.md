@@ -16,6 +16,7 @@ Kommunikation mit dem Inhaber auf Deutsch, einfach und ohne Fachjargon.
 - Shopname, Kontaktdaten, Ankündigungsleiste, Versandkosten: `assets/js/daten.js` → `SHOP`
 - Produkte: `assets/js/daten.js` → `PRODUKTE` (ohne `bild` wird ein farbiger Platzhalter gezeichnet, `versteckt: true` blendet aus)
 - Anime-Trainerkarte (Konfigurator auf `trainerkarte.html`): Preise, Höchstzahl Figuren, Hintergründe, Szenen-Vorschläge, Produktfotos und Beispielkarten in `assets/js/daten.js` → `TRAINERKARTE`; Ablauf und Logik in `assets/js/konfigurator.js`
+- Bearbeitungs- und Versandzeiten: `TRAINERKARTE.bearbeitung`, `versanddauer`, `lieferzeit` in `daten.js`; bei Änderungen auch `versand-zahlung.html` und `agb.html` (Abschnitt 6) gleich anpassen. Immer eine feste Höchstdauer angeben.
 - Produktfotos/Beispiele/Hintergründe: nach `assets/img/trainerkarte/` (Karten 5:7 als WebP ca. 1000 × 1400 px, Hintergründe quadratisch 600 × 600 px), Pfade in `TRAINERKARTE` eintragen
 - Fotos der Kunden liegen bis zur Kasse nur in deren Browser (IndexedDB, `FotoDB` in `shop.js`); der Preis im Warenkorb kommt vom Konfigurator und muss bei der späteren Kasse auf dem Server neu berechnet werden
 - Menüpunkte: `assets/js/shop.js` → `NAV`; Kopf- und Fußzeile werden dort für alle Seiten erzeugt

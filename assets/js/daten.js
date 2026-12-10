@@ -33,8 +33,19 @@ const TRAINERKARTE = {
     proFigur: 7.00,            // jede weitere Figur (Person, Haustier oder Kreatur)
     eigenerHintergrund: 5.00,  // Aufpreis eigener Hintergrund-Wunsch
     fertigesBild: 19.90,       // eigenes Bild des Kunden als Karte
-    jumbo: 29.90               // zusätzliche Jumbo-Karte
+    ganzkoerper: 4.90,         // Aufpreis Ganzkörper (Standard ist Halbkörper)
+    jumbo: 29.90               // jede Jumbo-Karte, ohne Mengenrabatt
   },
+  jumboMax: 99,
+  jumboGroesse: "ca. 13,7 × 18,7 cm",
+
+  /* Bearbeitungszeit nach Freigabe, abhängig von der Kartenzahl der Bestellung (Exemplare + Jumbo) */
+  bearbeitung: [
+    { abKarten: 1,   text: "2–12 Werktage" },
+    { abKarten: 25,  text: "bis zu 20 Werktage" },
+    { abKarten: 100, text: "bis zu 30 Werktage" }
+  ],
+  versanddauer: { de: "2–5 Werktage", ausland: "4–14 Werktage" },
 
   /* Weitere Exemplare derselben Karte (Staffel: jedes Exemplar kostet den Preis seiner Stufe).
      "ab" = ab dem wievielten Exemplar der Preis gilt. Nie unter 4,90 €. */
@@ -58,7 +69,7 @@ const TRAINERKARTE = {
 
   effekttext: "Ziehe 5 Karten.",
   entwurf: "Du bekommst einen Entwurf per E-Mail. Eine Korrekturrunde ist inklusive. Die Karte wird erst nach deinem Okay erstellt.",
-  lieferzeit: "Nach deiner Freigabe fertigt Fayzaris die Karte in 2–12 Werktagen an. Je nach Bestellmenge kann es länger dauern. In dem Fall wirst du per E-Mail informiert. Dazu kommt die Versanddauer.",
+  lieferzeit: "Nach deiner Freigabe fertigt Fayzaris die Karte in 2–12 Werktagen an, bei 25 bis 99 Karten in bis zu 20 und ab 100 Karten in bis zu 30 Werktagen. Dazu kommt der Versand: innerhalb Deutschlands 2–5 Werktage, ins Ausland 4–14 Werktage.",
 
   /* Produktfotos (rechts, mit Galerie darunter). Format wie die Karte: Hochformat 5:7.
      Beispiel: bilder: ["assets/img/trainerkarte/01.webp", "assets/img/trainerkarte/02.webp"] */

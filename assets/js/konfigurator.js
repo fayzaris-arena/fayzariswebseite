@@ -22,6 +22,8 @@
   fuelle("[data-tk-lieferzeit]", K.lieferzeit);
   fuelle("[data-tk-versand]", preis(SHOP.versandkosten));
   fuelle("[data-tk-effekt]", K.effekttext);
+  fuelle("[data-tk-ganz]", preis(P.ganzkoerper));
+  fuelle("[data-tk-jumbo-groesse]", K.jumboGroesse);
 
   const SPRACHEN = { de: "Deutsch", en: "Englisch", andere: "Andere Sprache" };
 
@@ -41,9 +43,11 @@
     hintergrund: "",
     hintergrundText: "",
     szene: "",
+    ausschnitt: "halb",
     mehrere: false,
     exemplare: 1,
     jumbo: false,
+    jumboAnzahl: 1,
     einverstanden: false,
     fertigHinweis: "",
     fertigImKorb: false
@@ -53,6 +57,13 @@
   const figuren = () => z.personen + z.haustiere + z.kreaturen;
   const freiePlaetze = () => K.maxFiguren - figuren();
   const anzahl = () => (z.mehrere ? z.exemplare : 1);
+  const jumbos = () => (z.jumbo ? z.jumboAnzahl : 0);
+  function bearbeitungszeit() {
+    const karten = anzahl() + jumbos();
+    let text = K.bearbeitung[0].text;
+    K.bearbeitung.forEach((b) => { if (karten >= b.abKarten) text = b.text; });
+    return text;
+  }
 
   function reihenfolge() {
     if (z.modus === "fertig") return ["grund", "fertig", "extras", "uebersicht"];
@@ -80,12 +91,13 @@
       zeilen.push(["Karte mit 1 Figur", P.grund]);
       if (n > 1) zeilen.push([`${n - 1} weitere Figur${n > 2 ? "en" : ""} à ${preis(P.proFigur)}`, (n - 1) * P.proFigur]);
       if (z.hintergrund === "eigen") zeilen.push(["Eigener Hintergrund-Wunsch", P.eigenerHintergrund]);
+      if (z.ausschnitt === "ganz") zeilen.push(["Ganzkörper", P.ganzkoerper]);
     }
     staffel(anzahl()).forEach((t) => {
       const bereich = t.von === t.bis ? `${t.von}.` : `${t.von}.–${t.bis}.`;
       zeilen.push([`Exemplar ${bereich} (${t.menge} × ${preis(t.preis)})`, t.menge * t.preis]);
     });
-    if (z.jumbo) zeilen.push(["Jumbo-Karte", P.jumbo]);
+    if (jumbos()) zeilen.push([`${jumbos()} Jumbo-Karte${jumbos() > 1 ? "n" : ""} à ${preis(P.jumbo)}`, jumbos() * P.jumbo]);
     return { zeilen, summe: rund(zeilen.reduce((s, x) => s + x[1], 0)) };
   }
 
@@ -116,7 +128,9 @@
         return "";
       case "fertig": return alleFotos("fertig", 1) ? "" : "Lade dein Bild hoch.";
       case "extras":
-        return !z.mehrere || (z.exemplare >= 2 && z.exemplare <= E.max) ? "" : `Gib eine Anzahl zwischen 2 und ${E.max} ein.`;
+        if (z.mehrere && !(z.exemplare >= 2 && z.exemplare <= E.max)) return `Gib eine Anzahl zwischen 2 und ${E.max} ein.`;
+        if (z.jumbo && !(z.jumboAnzahl >= 1 && z.jumboAnzahl <= K.jumboMax)) return `Gib eine Jumbo-Anzahl zwischen 1 und ${K.jumboMax} ein.`;
+        return "";
       case "uebersicht": return z.einverstanden ? "" : "Bitte bestätige das Häkchen oben.";
       default: return "";
     }
@@ -141,9 +155,9 @@
         return teile.length ? teile.join(", ") : "Keine Begleiter";
       }
       case "hintergrund": return hintergrundName();
-      case "szene": return z.szene.trim() ? "Szene beschrieben" : "Keine Vorgabe";
+      case "szene": return (z.ausschnitt === "ganz" ? "Ganzkörper" : "Halbkörper") + (z.szene.trim() ? ", Szene beschrieben" : "");
       case "fertig": return "Bild hochgeladen";
-      case "extras": return `${mehrzahl(anzahl(), "Karte", "Karten")}${z.jumbo ? " + Jumbo" : ""}`;
+      case "extras": return `${mehrzahl(anzahl(), "Karte", "Karten")}${jumbos() ? ` + ${mehrzahl(jumbos(), "Jumbo", "Jumbos")}` : ""}`;
       default: return "";
     }
   }
@@ -269,6 +283,10 @@
 
       case "szene":
         return `
+          <div class="optionen">
+            ${wahlKnopf("ausschnitt", "halb", "Halbkörper", z.ausschnitt === "halb")}
+            ${wahlKnopf("ausschnitt", "ganz", "Ganzkörper", z.ausschnitt === "ganz", `+${preis(P.ganzkoerper)}`)}
+          </div>
           <p class="konfig__tipp">Beschreibe die Szene. Das ist freiwillig: Tippe einen Vorschlag an oder schreib selbst.</p>
           <div class="chips">
             ${K.szenen.map((s) => `<button type="button" data-aktion="szene-vorschlag" data-wert="${esc(s.text)}">${esc(s.name)}</button>`).join("")}
@@ -311,11 +329,21 @@
               <p class="konfig__tipp">Jede Karte wird einzeln von Hand gemacht, auch bei 900 Stück.</p>` : ""}
           </div>
           <div class="konfig__gruppe">
-            <span class="konfig__label">Zusätzlich eine Jumbo-Karte?</span>
+            <span class="konfig__label">Zusätzlich als Jumbo-Karte (${esc(K.jumboGroesse)})?</span>
             <div class="optionen">
               ${wahlKnopf("jumbo", "nein", "Nein", !z.jumbo)}
-              ${wahlKnopf("jumbo", "ja", "Ja", z.jumbo, `+${preis(P.jumbo)}`)}
+              ${wahlKnopf("jumbo", "ja", "Ja", z.jumbo, `je ${preis(P.jumbo)}`)}
             </div>
+            ${z.jumbo ? `
+              <div class="zaehler">
+                <label class="zaehler__name" for="jumbo-anzahl">Jumbo-Karten</label>
+                <div class="menge">
+                  <button type="button" data-aktion="jumbo-anzahl" data-d="-1" aria-label="Eine Jumbo-Karte weniger"${z.jumboAnzahl <= 1 ? " disabled" : ""}>−</button>
+                  <input id="jumbo-anzahl" type="number" min="1" max="${K.jumboMax}" inputmode="numeric" data-text="jumbo" value="${z.jumboAnzahl}">
+                  <button type="button" data-aktion="jumbo-anzahl" data-d="1" aria-label="Eine Jumbo-Karte mehr"${z.jumboAnzahl >= K.jumboMax ? " disabled" : ""}>+</button>
+                </div>
+              </div>
+              <p class="konfig__tipp">Jede Jumbo-Karte kostet ${preis(P.jumbo)}, ohne Mengenrabatt.</p>` : ""}
           </div>`;
 
       case "uebersicht": {
@@ -330,6 +358,7 @@
             <tfoot><tr><td>Gesamt</td><td>${preis(b.summe)}</td></tr></tfoot>
           </table>
           <p class="konfig__tipp">${esc(K.entwurf)}</p>
+          <p class="konfig__tipp"><b>Lieferzeit:</b> ${esc(bearbeitungszeit())} Bearbeitung nach deiner Freigabe, dazu der Versand: Deutschland ${esc(K.versanddauer.de)}, Ausland ${esc(K.versanddauer.ausland)}.</p>
           <label class="konfig__haken">
             <input type="checkbox" data-aktion="einverstanden"${z.einverstanden ? " checked" : ""}>
             <span>${einverstaendnis}</span>
@@ -347,10 +376,11 @@
       if (z.haustiere) zeilen.push(`Haustiere: ${z.haustiere}`);
       for (let i = 0; i < z.kreaturen; i++) zeilen.push(`Kreatur ${i + 1}: ${(z.kreaturTexte[i] || "").trim()}`);
       zeilen.push(`Hintergrund: ${hintergrundName()}${z.hintergrund === "eigen" ? ` (${z.hintergrundText.trim()})` : ""}`);
+      zeilen.push(`Ausschnitt: ${z.ausschnitt === "ganz" ? "Ganzkörper" : "Halbkörper"}`);
       if (z.szene.trim()) zeilen.push(`Szene: ${z.szene.trim()}`);
     }
     zeilen.push(`Exemplare: ${anzahl()}`);
-    if (z.jumbo) zeilen.push("Dazu: Jumbo-Karte");
+    if (jumbos()) zeilen.push(`Jumbo-Karten: ${jumbos()}`);
     return zeilen;
   }
 
@@ -563,8 +593,9 @@
         hintergrund: z.hintergrund,
         hintergrundText: z.hintergrundText.trim(),
         szene: z.szene.trim(),
+        ausschnitt: z.modus === "fertig" ? "" : z.ausschnitt,
         exemplare: anzahl(),
-        jumbo: z.jumbo
+        jumbo: jumbos()
       }
     });
     wkSpeichern(posten);
@@ -622,6 +653,14 @@
         z.jumbo = wert === "ja";
         zeichne();
         return;
+      case "jumbo-anzahl":
+        z.jumboAnzahl = Math.max(1, Math.min(K.jumboMax, z.jumboAnzahl + parseInt(el.dataset.d, 10)));
+        zeichne();
+        return;
+      case "ausschnitt":
+        z.ausschnitt = wert;
+        zeichne();
+        return;
       case "einverstanden":
         z.einverstanden = el.checked;
         auffrischen();
@@ -647,6 +686,11 @@
       z.exemplare = exemplareKlemmen(parseInt(t.value, 10));
       zeichne();
     }
+    if (t.matches('[data-text="jumbo"]')) {
+      const n = parseInt(t.value, 10);
+      z.jumboAnzahl = Math.max(1, Math.min(K.jumboMax, Number.isFinite(n) ? n : 1));
+      zeichne();
+    }
   });
 
   ziel.addEventListener("input", (e) => {
@@ -661,6 +705,10 @@
     if (art === "exemplare") {
       const n = parseInt(t.value, 10);
       if (n >= 2 && n <= E.max) z.exemplare = n;
+    }
+    if (art === "jumbo") {
+      const n = parseInt(t.value, 10);
+      if (n >= 1 && n <= K.jumboMax) z.jumboAnzahl = n;
     }
     auffrischen();
   });
